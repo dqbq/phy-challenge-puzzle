@@ -1,6 +1,6 @@
 # Seat 162 — Experiment #2: exception & information analysis
 
-Status: analysis complete 2026-12-29, CI verification pending this
+Status: CI GREEN run 52455941899 (24s selective, seat162 C + Lean Verify),
 commit. Six role reports in `reports/` (geometry, unicode-exception,
 information, signature, verification, adversarial). Core measurement
 `run.c` (C), independent second implementation `Verify.lean` (Lean,

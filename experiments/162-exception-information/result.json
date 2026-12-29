@@ -1,0 +1,12 @@
+{
+  "seat": 162,
+  "fq_entries": 3944,
+  "exception_pairs": [{"arm":"B","k":18,"positions":[38,220],"names":["red question mark","abacus"],"codepoints":["2753","1F9EE"],"idx":[3559,3281],"idx_minus_2048":[1511,1233],"groups":["Symbols","Objects"],"radius_sqrt_n_over_256":[0.3853,0.9270],"theta_deg":[185.30,11.71],"theta_diff_deg":173.59},{"arm":"B","k":23,"positions":[48,210],"names":["key","unlocked"],"codepoints":["1F511","1F513"],"idx":[3373,3370],"idx_minus_2048":[1325,1322],"groups":["Objects","Objects"],"radius_sqrt_n_over_256":[0.4330,0.9057],"theta_deg":[120.37,76.63],"theta_diff_deg":43.74},{"arm":"B","k":44,"positions":[90,168],"names":["warning","coin"],"codepoints":["26A0 FE0F","1FA99"],"idx":[3463,3315],"idx_minus_2048":[1415,1267],"groups":["Symbols","Objects"],"radius_sqrt_n_over_256":[0.5929,0.8101],"theta_deg":[135.70,61.30],"theta_diff_deg":74.39},{"arm":"B","k":47,"positions":[96,162],"names":["puzzle piece","light bulb"],"codepoints":["1F9E9","1F4A1"],"idx":[3164,3294],"idx_minus_2048":[1116,1246],"groups":["Activities","Objects"],"radius_sqrt_n_over_256":[0.6124,0.7955],"theta_deg":[240.75,316.26],"theta_diff_deg":75.51}],
+  "regular_pairs": 124, "matched": 124, "exception_pairs_count": 4,
+  "regular_idx_min": 8, "regular_idx_max": 2044, "regular_distinct_idx": 248,
+  "partner_fixed_points": 0, "partner_orbits_0_2047": 1024,
+  "info": {"bits_per_regular_pair_orbit_uniform": 11.000,"bits_124_regular": 1364.0,"bits_exception_positions_choose4of64_armB": 19.28,"fq_pool_ge_2048": 1896,"bits_exception_identity_ordered8_from_pool": 87.1,"bits_total_upper_estimate": 1470.4},
+  "s_significant_bytes": [91,137,11,41,43,161,171,217,177],
+  "exception_k": [18,23,44,47],
+  "verdict": "STRUCTURE_CONFIRMED"
+}
