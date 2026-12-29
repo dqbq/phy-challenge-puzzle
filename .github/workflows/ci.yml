@@ -35,12 +35,13 @@ jobs:
           fi
       - name: Lean proofs (only if changed)
         run: |
-          if grep -qE '^(lean/|experiments/162-exception-information/Verify\.lean|experiments/164-nonce-encoding/NonceVerify\.lean)' /tmp/changed.txt; then
+          if grep -qE '^(lean/|experiments/162-exception-information/Verify\.lean|experiments/164-nonce-encoding/NonceVerify\.lean|experiments/165-checksum-vs-external/MathReview\.lean)' /tmp/changed.txt; then
             curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain leanprover/lean4:stable
             export PATH="$HOME/.elan/bin:$PATH"
             if grep -q '^lean/' /tmp/changed.txt; then time lean lean/Oracle.lean; fi
             if grep -q '162-exception-information/Verify' /tmp/changed.txt; then time lean experiments/162-exception-information/Verify.lean; fi
             if grep -q 'NonceVerify' /tmp/changed.txt; then time lean experiments/164-nonce-encoding/NonceVerify.lean; fi
+            if grep -q 'MathReview' /tmp/changed.txt; then time lean experiments/165-checksum-vs-external/MathReview.lean; fi
             echo "Lean proofs OK"
           else
             echo "Lean unchanged, skipped"
