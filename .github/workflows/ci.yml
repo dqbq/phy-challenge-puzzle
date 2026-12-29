@@ -69,7 +69,7 @@ jobs:
             for src in "$d"/*.c; do
               [ -f "$src" ] || continue
               echo "=== $src (C) ==="
-              cc -O3 -march=native -o /tmp/exp-run "$src" -lm -lz -lcrypto
+              cc -O3 -march=native -Wall -Werror=format-truncation -o /tmp/exp-run "$src" -lm -lz -lcrypto
               if [ "$(basename "$src")" = "verify.c" ]; then
                 /tmp/exp-run selftest
               elif [ "$(basename "$src")" = "run.c" ]; then

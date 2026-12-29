@@ -94,6 +94,15 @@ static int load_transcription(const char *path) {
     return n == 256;
 }
 
+
+static int copy_group(char *dst, size_t dst_size, const char *src) {
+    size_t len = strlen(src);
+    while (len > 0 && (src[len-1] == '\n' || src[len-1] == '\r' || src[len-1] == ' ')) len--;
+    while (*src == ' ') { src++; len--; }
+    if (len == 0 || len >= dst_size) return -1;
+    memcpy(dst, src, len); dst[len] = '\0'; return 0;
+}
+
 static int load_fq(const char *path) {
     FILE *f = fopen(path, "r");
     if (!f) return 0;
@@ -101,8 +110,10 @@ static int load_fq(const char *path) {
     nfq = 0;
     while (fgets(line, sizeof line, f)) {
         if (strncmp(line, "# group:", 8) == 0) {
-            snprintf(group, sizeof group, "%s", line + 9);
-            group[strcspn(group, "\r\n")] = 0;
+            if (copy_group(group, sizeof group, line + 9) != 0) {
+                fprintf(stderr, "invalid/oversized group name\n");
+                fclose(f); return 0;
+            }
             continue;
         }
         if (line[0] == '#' || !strchr(line, ';')) continue;
@@ -261,7 +272,11 @@ static void analyze_variant(const char *vname) {
     for (int i = 0; i < 2048 && i < nfq; i++) {
         int g = 0;
         while (g < ng && strcmp(groups[g], fq[i].group)) g++;
-        if (g == ng && ng < 16) { snprintf(groups[ng], 64, "%s", fq[i].group); ng++; }
+        if (g == ng && ng < 16) {
+            size_t gl = strlen(fq[i].group);
+            if (gl >= sizeof groups[ng]) { fprintf(stderr, "group too long\n"); exit(2); }
+            memcpy(groups[ng], fq[i].group, gl + 1); ng++;
+        }
         if (g < 16) pool_g[g]++;
     }
     for (int i = 0; i < nf; i++)
