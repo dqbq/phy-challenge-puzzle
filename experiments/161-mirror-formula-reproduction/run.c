@@ -259,15 +259,23 @@ int main(int argc, char **argv) {
         return 1;
     }
     /* transcription variants: 0 = seat002, 1 = seat114 revised */
-    static Seq variant[2][MAXTILES];
+    static Seq variant[3][MAXTILES];
     for (int i = 0; i < ntiles; i++)
-        variant[0][i] = variant[1][i] = tiles[i].seq;
+        variant[0][i] = variant[1][i] = variant[2][i] = tiles[i].seq;
     int identical = 256;
     for (size_t d = 0; d < sizeof DIFFS / sizeof DIFFS[0]; d++) {
         variant[1][DIFFS[d].pos - 1] = parse_hex_seq(DIFFS[d].cps);
+        variant[2][DIFFS[d].pos - 1] = parse_hex_seq(DIFFS[d].cps);
         identical--;
     }
-    const char *t_names[] = {"seat002", "seat114_variant"};
+    /* Corrected variant, from the 122/124 mismatch report (CI
+     * 52454985747): pos 251 ninja keeps medium-light tone (seat002
+     * was right, seat114 revision broke the pair); pos 189 predicted
+     * pink heart (1FA77), not red heart. Both are predictions of the
+     * formula, tested here, not assumed. */
+    variant[2][251 - 1] = parse_hex_seq("1F977 1F3FC");
+    variant[2][189 - 1] = parse_hex_seq("1FA77");
+    const char *t_names[] = {"seat002", "seat114_variant", "corrected"};
 
     /* object pairs under within-arm pairing */
     printf("{\n  \"seat\": 161,\n");
@@ -338,7 +346,7 @@ int main(int argc, char **argv) {
                 map_clear();
                 for (int i = 0; i < list_n[li]; i++)
                     map_put_first(normalize(lists[li][i]->seq, norm), i);
-                for (int t = 0; t < 2; t++) {
+                for (int t = 0; t < 3; t++) {
                     int tile_idx[MAXTILES];
                     for (int i = 0; i < ntiles; i++)
                         tile_idx[i] = map_get(normalize(variant[t][i],
@@ -469,6 +477,7 @@ int main(int argc, char **argv) {
         for (int i = 0; i < 3; i++)
             if (strcmp(FORMULA_NAMES[i], best_cfg.formula) == 0) formula = i;
         if (strcmp(best_cfg.transcription, "seat114_variant") == 0) t = 1;
+        if (strcmp(best_cfg.transcription, "corrected") == 0) t = 2;
         map_clear();
         for (int i = 0; i < list_n[li]; i++)
             map_put_first(normalize(lists[li][i]->seq, norm), i);
