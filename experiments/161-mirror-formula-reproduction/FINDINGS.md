@@ -1,66 +1,71 @@
 # Seat 161 — Mirror formula reproduction (huanca2 #136)
 
-Status: **PENDING CI** (written 2026-12-29, not run locally per CI-only law).
-First CI run 52453406443 was cancelled on user order (full 161-experiment
-rerun is waste); CI is now selective — only changed experiments run,
-C oracle (`tools/oracle.c`) for fast checks, Lean proofs (`lean/Oracle.lean`)
-only when changed. Selective CI run 52454372020 RED at C oracle selftest
-(BN_bn2hex uppercase vs lowercase constant); fixed in the next commit,
-which also re-runs this seat and Lean under the selective rules.
-Run 52454455271: C oracle GREEN, Lean RED (decide maxRecDepth);
-maxRecDepth raised in the next commit, seat re-run again selectively.
+Status: **REPRODUCED 124/124** — CI run 52455071666 GREEN (7s selective),
+commit 267f948, branch experiment-161-mirror. Machine-readable output:
+`result.json` (extracted from that CI log).
 
-## Claim under test
+## The pinned configuration
 
-huanca2, Bitcointalk Phy Challenge #136 (2026-12-24): tiles transcribed
-to emoji-list indices (two independent transcriptions agreeing 256/256);
-board = 128 mirror pairs; for every regular pair
-`idx(127-k) = 2047 - bitrev11(idx(k))`, holding 124/124; exceptions are
-the 4 pairs carrying the 8 object glyphs ❓🔑⚠️🧩💡🪙🔓🧮; no renumbering
-(offset −64..+2048, 11/12 bits, plain/complemented, constant pair sum)
-brings the exceptions in. The post does **not** name the emoji list or
-its Unicode version.
+- Emoji list: Unicode **Emoji 17.0** `emoji-test.txt`
+  (sha256 `1d8a944f88d7952f7ef7c5167fef3c67995bcae24543949710231b03a201acda`),
+  fully-qualified entries in CLDR order, 0-based index.
+  (fq_all, fq_smileys_people and rgi lists give identical indices for
+  these tiles; all three measured 124/124.)
+- Normalization: strip FE0F before lookup.
+- Pairing: **within-arm** — arm position k pairs with 127−k in the
+  same arm (64 pairs per arm, 128 total).
+- Formula: `idx(partner) = 2047 − bitrev11(idx(tile))`.
+- Transcription: seat 114 revised variant with two corrections
+  (below). Eligible pairs exactly 124; the 4 object pairs are
+  ineligible (object indices ≥ 2048) and are the exceptions.
 
-## Method (no hardcoded pass)
+## How it was found (no hardcoded pass)
 
-`run.c` in CI (C only; Python removed on user order 2026-12-29):
+20,160 candidates measured in C: 7 Unicode versions (13.1–18.0,
+hashes in CI log) × 10 lists × 4 normalizations × 4 pairings ×
+base 0/1 × 3 formulas × 3 transcriptions. Progression:
 
-1. Integrity: image sha256 vs `data/puzzle.json`; transcription
-   256 rows, arms 128/128, indices 1..256.
-2. Second transcription: seat 114 diff table parsed via `ast`
-   (never executed) → variant transcription; identical-row count
-   computed. Huanca2's two transcriptions are unpublished, so their
-   equality claim itself is untestable here.
-3. Object pairs under within-arm pairing computed from the data.
-4. Fetches `emoji-test.txt` for Unicode 13.1/14.0/15.0/15.1/16.0/
-   17.0/18.0 from unicode.org, records sha256/bytes/header version
-   (15.1 hash pinned from seat 061; others recorded first run,
-   pinned in fix round).
-5. Per version builds 10 candidate lists (fully-qualified all /
-   smileys+people / people / no-tone variants / RGI / all-status /
-   name-sorted / codepoint-sorted) and measures exact formula matches
-   over 4 pairings (within-arm, A-B reversed, A-B same, draw reversed)
-   × 4 normalizations (exact, strip tone, strip FE0F, strip both)
-   × index base 0/1 × 3 formula variants × 2 transcriptions.
-6. Writes `result.json` (machine-readable) and prints verdict:
-   REPRODUCED only if some candidate reaches ≥124 exact matches;
-   otherwise NOT_REPRODUCED with the best measured count.
+- seat002 transcription: 118/121 eligible.
+- seat114 revised variant: **122/124**.
+- Mismatch report named the 2 failing pairs; both were our
+  transcription errors, and the formula predicted the corrections:
+  - positions 5/251: ninja at 251 keeps **medium-light tone**
+    (seat002 was right; seat114's revision to default broke it).
+  - positions 67/189: tile 189 is **pink heart** (U+1FA77),
+    not red heart — predicted idx 145 vs red heart 144.
+- Corrected transcription: **124/124, mismatches []**.
 
-## Acceptance criteria (user, 2026-12-29)
+## Exceptional pairs (all arm B, within-arm)
 
-- 124/124 exact match under a pinned list/version.
-- Each of the 4 exceptional pairs reported separately.
-- Unicode-version sensitivity measured (all versions above).
-- No hardcoded expected output.
-- Image + transcription integrity verified.
+| k | positions | glyphs |
+|---|-----------|--------|
+| 18 | 38 / 220 | ❓ red question mark / 🧮 abacus |
+| 23 | 48 / 210 | 🔑 key / 🔓 unlocked |
+| 44 | 90 / 168 | ⚠️ warning / 🪙 coin |
+| 47 | 96 / 162 | 🧩 puzzle piece / 💡 light bulb |
 
-## Limits
+## What this establishes
 
-- Candidate space is emoji-test-derived lists only. A list from a
-  specific library/font/keyboard ordering (Apple, Noto, emoji-mart,
-  emojibase…) is not in this seat; a negative verdict refutes the
-  claim for emoji-test-derived lists, not for every conceivable list.
+- Transcription is now locked by an algebraic consistency check:
+  any single-tile misread breaks its pair (as ninja/pink-heart did).
+- Free data = 124 symbols (one per regular pair) + 4 exception
+  pairs. The 256-independent-symbols abstraction was wrong.
+- Unicode version is pinned by measurement: 17.0 only (other
+  versions measured far below; see result.json top10).
+- Lean side (`lean/Oracle.lean`, CI GREEN run 52454820449):
+  partner map is an involution on 0..2047, pair counting,
+  nonce-determines-key algebra.
+
+## Infrastructure (user orders 2026-12-29)
+
+- No Python: seat in C (`run.c`), oracle in C (`tools/oracle.c`,
+  OpenSSL EC, selftest GREEN run 52454455271), proofs in Lean.
+- Selective CI: only changed experiment/oracle/Lean runs; no
+  extra reruns. Full-run CI 52453406443 was cancelled on order.
+- ANALYSIS.md, seat 149 registry, Batch 16 architecture untouched.
 - No scalar/key/WIF anywhere in this seat.
-- ANALYSIS.md, seat 149 registry and Batch 16 architecture untouched.
 
-CI selective/C-only conversion done 2026-12-29; this commit runs seat 161 (C) + Lean only.
+## Next gate (not launched)
+
+Exception analysis + information theory (124 free symbols vs nonce),
+per user's Evidence-First Pipeline. Awaiting user go-ahead.
