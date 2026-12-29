@@ -62,3 +62,5 @@ its Unicode version.
   claim for emoji-test-derived lists, not for every conceivable list.
 - No scalar/key/WIF anywhere in this seat.
 - ANALYSIS.md, seat 149 registry and Batch 16 architecture untouched.
+
+CI selective/C-only conversion done 2026-12-29; this commit runs seat 161 (C) + Lean only.

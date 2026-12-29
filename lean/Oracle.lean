@@ -57,3 +57,5 @@ theorem key_determined_by_nonce {s k z r d d' : Int}
     d = d' := by
   have : r * d = r * d' := by omega
   exact Int.eq_of_mul_eq_mul_left hr this
+
+-- selective CI: verified together with seat 161 C run
