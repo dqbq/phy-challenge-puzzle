@@ -27,13 +27,16 @@ def bitrev11 (x : Nat) : Nat :=
 /-- Mirror partner index from huanca2's claim (#136). -/
 def partner (x : Nat) : Nat := 2047 - bitrev11 x
 
+set_option maxRecDepth 100000 in
 theorem partner_lt : ∀ x ∈ List.range 2048, partner x < 2048 := by
   decide
 
+set_option maxRecDepth 100000 in
 theorem partner_involution :
     ∀ x ∈ List.range 2048, partner (partner x) = x := by
   decide
 
+set_option maxRecDepth 100000 in
 theorem bitrev11_involution :
     ∀ x ∈ List.range 2048, bitrev11 (bitrev11 x) = x := by
   decide

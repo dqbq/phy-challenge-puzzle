@@ -7,6 +7,8 @@ C oracle (`tools/oracle.c`) for fast checks, Lean proofs (`lean/Oracle.lean`)
 only when changed. Selective CI run 52454372020 RED at C oracle selftest
 (BN_bn2hex uppercase vs lowercase constant); fixed in the next commit,
 which also re-runs this seat and Lean under the selective rules.
+Run 52454455271: C oracle GREEN, Lean RED (decide maxRecDepth);
+maxRecDepth raised in the next commit, seat re-run again selectively.
 
 ## Claim under test
 
