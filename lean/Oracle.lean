@@ -12,6 +12,7 @@ What is proved here, machine-checked in CI when this file changes:
    value appears anywhere.
 
 The fast checker is tools/oracle.c; this file is the proof side.
+CI runs this file only when lean/ changes (selective CI, 2026-12-29).
 -/
 
 /-- 11-bit reversal, explicit bit extraction (kernel-friendly). -/

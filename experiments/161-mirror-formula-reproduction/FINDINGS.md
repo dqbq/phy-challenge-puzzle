@@ -4,7 +4,9 @@ Status: **PENDING CI** (written 2026-12-29, not run locally per CI-only law).
 First CI run 52453406443 was cancelled on user order (full 161-experiment
 rerun is waste); CI is now selective — only changed experiments run,
 C oracle (`tools/oracle.c`) for fast checks, Lean proofs (`lean/Oracle.lean`)
-only when changed.
+only when changed. Selective CI run 52454372020 RED at C oracle selftest
+(BN_bn2hex uppercase vs lowercase constant); fixed in the next commit,
+which also re-runs this seat and Lean under the selective rules.
 
 ## Claim under test
 

@@ -43,13 +43,14 @@ static int point_x_hex(const EC_POINT *pt, char *out, size_t outlen) {
     if (ok) {
         char *h = BN_bn2hex(x);
         if (h) {
-            snprintf(out, outlen, "%064s", h);
-            /* left-pad short hex with zeros */
-            size_t len = strlen(out);
-            if (len < 64) {
-                memmove(out + (64 - len), out, len + 1);
-                memset(out, '0', 64 - len);
+            size_t len = strlen(h);
+            size_t pad = len < 64 ? 64 - len : 0;
+            memset(out, '0', pad);
+            for (size_t i = 0; i < len && pad + i + 1 < outlen; i++) {
+                char c = h[i];
+                out[pad + i] = (c >= 'A' && c <= 'F') ? c + 32 : c;
             }
+            out[pad + len] = '\0';
             OPENSSL_free(h);
         } else ok = 0;
     }
@@ -102,7 +103,6 @@ int main(int argc, char **argv) {
     group = EC_GROUP_new_by_curve_name(NID_secp256k1);
     ctx = BN_CTX_new();
     if (!group || !ctx) { fprintf(stderr, "init failed\n"); return 2; }
-    EC_GROUP_precompute_mult(group, ctx);
 
     if (argc >= 2 && strcmp(argv[1], "selftest") == 0) {
         BIGNUM *one = BN_new(); BN_set_word(one, 1);
