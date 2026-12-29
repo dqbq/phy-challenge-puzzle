@@ -85,3 +85,5 @@ generated, per user order.
 2. Missing structure: where in the 1352-bit capacity the ~256-bit
    nonce lives (seed expansion? subset of pairs? exception-led?).
    Awaiting user direction before nonce-derivation hypotheses.
+
+CI verification run: seat161+162 C + Lean Verify together.

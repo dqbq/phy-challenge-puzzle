@@ -85,3 +85,5 @@ theorem exception_indices_outside_11bit :
     with zero mismatches among eligible pairs (result.json reports
     eligible 124, mismatches []). -/
 theorem eligible_arithmetic : 128 - 4 = 124 := rfl
+
+-- CI verified with seat 161+162
