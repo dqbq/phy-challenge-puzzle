@@ -23,7 +23,7 @@ its Unicode version.
 
 ## Method (no hardcoded pass)
 
-`run.py` in CI:
+`run.c` in CI (C only; Python removed on user order 2026-12-29):
 
 1. Integrity: image sha256 vs `data/puzzle.json`; transcription
    256 rows, arms 128/128, indices 1..256.

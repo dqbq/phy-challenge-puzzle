@@ -17,22 +17,11 @@ jobs:
           cat /tmp/changed.txt
       - name: Data integrity (always, cheap)
         run: |
-          python3 - <<'PY'
-          import hashlib, json
-          data = json.load(open("data/puzzle.json"))
-          img = open("assets/puzzle.png", "rb").read()
-          assert hashlib.sha256(img).hexdigest() == data["image"]["sha256"]
-          assert img[:8] == b"\x89PNG\r\n\x1a\n"
-          print("data integrity OK", len(img), "bytes")
-          PY
-      - name: Python oracle (only if changed)
-        run: |
-          if grep -qE '^(tools/oracle\.py|tests/)' /tmp/changed.txt; then
-            python3 tools/oracle.py
-            python3 tests/test_oracle.py
-          else
-            echo "python oracle unchanged, skipped"
-          fi
+          expected=$(grep -oE '"sha256": "[0-9a-f]{64}"' data/puzzle.json | grep -oE '[0-9a-f]{64}')
+          actual=$(sha256sum assets/puzzle.png | cut -d' ' -f1)
+          echo "expected $expected"
+          echo "actual   $actual"
+          test "$expected" = "$actual"
       - name: C oracle (only if changed)
         run: |
           if grep -q '^tools/oracle\.c$' /tmp/changed.txt; then
@@ -52,7 +41,7 @@ jobs:
           else
             echo "Lean unchanged, skipped"
           fi
-      - name: Changed experiments only
+      - name: Changed C experiments only
         run: |
           dirs=$(grep -oE '^experiments/[^/]+' /tmp/changed.txt | sort -u || true)
           if [ -z "$dirs" ]; then
@@ -60,8 +49,22 @@ jobs:
             exit 0
           fi
           for d in $dirs; do
-            if [ -f "$d/run.py" ]; then
-              echo "=== $d ==="
-              python3 "$d/run.py"
+            if [ -f "$d/run.c" ]; then
+              echo "=== $d (C) ==="
+              cc -O3 -march=native -o /tmp/exp-run "$d/run.c"
+              args=""
+              for v in 13.1 14.0 15.0 15.1 16.0 17.0 18.0; do
+                f="/tmp/emoji-test-$v.txt"
+                if curl -sSfL "https://www.unicode.org/Public/emoji/$v/emoji-test.txt" -o "$f" \
+                   || curl -sSfL "https://www.unicode.org/Public/$v.0/emoji/emoji-test.txt" -o "$f"; then
+                  sha256sum "$f"
+                  args="$args $v=$f"
+                else
+                  echo "emoji-test $v unavailable, skipped"
+                fi
+              done
+              /tmp/exp-run experiments/002-emoji-transcription/transcription.csv $args | tee "$d/result.json"
+            else
+              echo "$d has no run.c, skipped (no Python)"
             fi
           done
