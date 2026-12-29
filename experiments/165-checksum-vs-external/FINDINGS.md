@@ -12,3 +12,9 @@ pos189; PNG no metadata channel), C combined families
 (k planted secret, d derived; R1-R10 families), adversarial
 (checksum unfalsifiable as stated; controls required).
 CI verdict pending this commit.
+
+CI verdict: GREEN 52457678768. Track C hits 0 (803 unique,
+1606 checks, control 0). Track A measurements only, T6 0/4.
+Track B census confirms PNG no ancillary chunks.
+MathReview Lean OK. No reproducible finding -> no batch expand.
+Next candidates per math review: R2 point relations, R3 CRT.
