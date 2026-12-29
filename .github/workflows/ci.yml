@@ -17,7 +17,7 @@ jobs:
           cat /tmp/changed.txt
       - name: Data integrity (always, cheap)
         run: |
-          expected=$(grep -oE '"sha256": "[0-9a-f]{64}"' data/puzzle.json | grep -oE '[0-9a-f]{64}')
+          expected=$(grep -oE '"sha256":"[0-9a-f]{64}"' data/puzzle.json | grep -oE '[0-9a-f]{64}')
           actual=$(sha256sum assets/puzzle.png | cut -d' ' -f1)
           echo "expected $expected"
           echo "actual   $actual"
