@@ -24,9 +24,9 @@ def bitrev11 (x : Nat) : Nat := revBits 11 x
 
 def partner (x : Nat) : Nat := 2047 - bitrev11 x
 
+set_option maxRecDepth 100000 in
 /-- Partner map is an involution on the whole 11-bit domain:
     pairing by partner is symmetric, no chains. -/
-set_option maxRecDepth 100000 in
 theorem partner_involution :
     ∀ x ∈ List.range 2048, partner (partner x) = x := by
   decide
