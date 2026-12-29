@@ -52,7 +52,7 @@ jobs:
           for d in $dirs; do
             if [ -f "$d/run.c" ]; then
               echo "=== $d (C) ==="
-              cc -O3 -march=native -o /tmp/exp-run "$d/run.c" -lm
+              cc -O3 -march=native -o /tmp/exp-run "$d/run.c" -lm -lz
               args=""
               for v in 13.1 14.0 15.0 15.1 16.0 17.0 18.0; do
                 f="/tmp/emoji-test-$v.txt"
