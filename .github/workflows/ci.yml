@@ -33,11 +33,12 @@ jobs:
           fi
       - name: Lean proofs (only if changed)
         run: |
-          if grep -qE '^(lean/|experiments/162-exception-information/Verify\.lean)' /tmp/changed.txt; then
+          if grep -qE '^(lean/|experiments/162-exception-information/Verify\.lean|experiments/164-nonce-encoding/NonceVerify\.lean)' /tmp/changed.txt; then
             curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain leanprover/lean4:stable
             export PATH="$HOME/.elan/bin:$PATH"
             if grep -q '^lean/' /tmp/changed.txt; then time lean lean/Oracle.lean; fi
-            if grep -q 'Verify\.lean' /tmp/changed.txt; then time lean experiments/162-exception-information/Verify.lean; fi
+            if grep -q '162-exception-information/Verify' /tmp/changed.txt; then time lean experiments/162-exception-information/Verify.lean; fi
+            if grep -q 'NonceVerify' /tmp/changed.txt; then time lean experiments/164-nonce-encoding/NonceVerify.lean; fi
             echo "Lean proofs OK"
           else
             echo "Lean unchanged, skipped"
@@ -49,23 +50,29 @@ jobs:
             echo "no experiment changed, skipped"
             exit 0
           fi
-          for d in $dirs; do
-            if [ -f "$d/run.c" ]; then
-              echo "=== $d (C) ==="
-              cc -O3 -march=native -o /tmp/exp-run "$d/run.c" -lm -lz
-              args=""
-              for v in 13.1 14.0 15.0 15.1 16.0 17.0 18.0; do
-                f="/tmp/emoji-test-$v.txt"
-                if curl -sSfL "https://www.unicode.org/Public/emoji/$v/emoji-test.txt" -o "$f" \
-                   || curl -sSfL "https://www.unicode.org/Public/$v.0/emoji/emoji-test.txt" -o "$f"; then
-                  sha256sum "$f"
-                  args="$args $v=$f"
-                else
-                  echo "emoji-test $v unavailable, skipped"
-                fi
-              done
-              /tmp/exp-run experiments/002-emoji-transcription/transcription.csv $args | tee "$d/result.json"
+          sudo apt-get update -qq && sudo apt-get install -y -qq libssl-dev
+          args=""
+          for v in 13.1 14.0 15.0 15.1 16.0 17.0 18.0; do
+            f="/tmp/emoji-test-$v.txt"
+            if curl -sSfL "https://www.unicode.org/Public/emoji/$v/emoji-test.txt" -o "$f" \
+               || curl -sSfL "https://www.unicode.org/Public/$v.0/emoji/emoji-test.txt" -o "$f"; then
+              sha256sum "$f"
+              args="$args $v=$f"
             else
-              echo "$d has no run.c, skipped (no Python)"
+              echo "emoji-test $v unavailable, skipped"
             fi
+          done
+          for d in $dirs; do
+            for src in "$d"/*.c; do
+              [ -f "$src" ] || continue
+              echo "=== $src (C) ==="
+              cc -O3 -march=native -o /tmp/exp-run "$src" -lm -lz -lcrypto
+              if [ "$(basename "$src")" = "verify.c" ]; then
+                /tmp/exp-run selftest
+              elif [ "$(basename "$src")" = "run.c" ]; then
+                /tmp/exp-run experiments/002-emoji-transcription/transcription.csv $args | tee "$d/result.json"
+              else
+                /tmp/exp-run experiments/002-emoji-transcription/transcription.csv $args
+              fi
+            done
           done

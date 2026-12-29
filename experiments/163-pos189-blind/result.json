@@ -1,0 +1,11 @@
+{
+  "seat": 163,
+  "image": [2048,2048],
+  "hearts": [
+    {"tile":"pos189_plain_heart","centre":[1085,233],"pixels":1793,"median_grey":90,"mean_grey":95.5,"p25":85,"p75":103},
+    {"tile":"pos226_black_heart_ref","centre":[1157,176],"pixels":1793,"median_grey":21,"mean_grey":31.5,"p25":18,"p75":36},
+    {"tile":"pos95_mending_heart_ref","centre":[1001,1587],"pixels":1778,"median_grey":101,"mean_grey":134.5,"p25":81,"p75":212},
+    {"tile":"pos250_ribbon_heart_ref","centre":[1683,1616],"pixels":1575,"median_grey":130,"mean_grey":140.4,"p25":91,"p75":196},
+    {"tile":"pos194_growing_heart_ref","centre":[1812,946],"pixels":1790,"median_grey":109,"mean_grey":114.0,"p25":77,"p75":140}
+  ]
+}
