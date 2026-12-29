@@ -33,10 +33,11 @@ jobs:
           fi
       - name: Lean proofs (only if changed)
         run: |
-          if grep -q '^lean/' /tmp/changed.txt; then
+          if grep -qE '^(lean/|experiments/162-exception-information/Verify\.lean)' /tmp/changed.txt; then
             curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain leanprover/lean4:stable
             export PATH="$HOME/.elan/bin:$PATH"
-            time lean lean/Oracle.lean
+            if grep -q '^lean/' /tmp/changed.txt; then time lean lean/Oracle.lean; fi
+            if grep -q 'Verify\.lean' /tmp/changed.txt; then time lean experiments/162-exception-information/Verify.lean; fi
             echo "Lean proofs OK"
           else
             echo "Lean unchanged, skipped"
@@ -51,7 +52,7 @@ jobs:
           for d in $dirs; do
             if [ -f "$d/run.c" ]; then
               echo "=== $d (C) ==="
-              cc -O3 -march=native -o /tmp/exp-run "$d/run.c"
+              cc -O3 -march=native -o /tmp/exp-run "$d/run.c" -lm
               args=""
               for v in 13.1 14.0 15.0 15.1 16.0 17.0 18.0; do
                 f="/tmp/emoji-test-$v.txt"

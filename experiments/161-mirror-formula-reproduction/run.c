@@ -538,8 +538,8 @@ int main(int argc, char **argv) {
     }
     printf("],\n");
     printf("  \"verdict\": \"%s\"\n}\n",
-           best >= 124 ? "REPRODUCED" : "NOT_REPRODUCED");
+           best == 124 ? "REPRODUCED" : "NOT_REPRODUCED");
     fprintf(stderr, "SEAT161 VERDICT: %s best=%d candidates=%d\n",
-            best >= 124 ? "REPRODUCED" : "NOT_REPRODUCED", best, nresults);
+            best == 124 ? "REPRODUCED" : "NOT_REPRODUCED", best, nresults);
     return 0;
 }
