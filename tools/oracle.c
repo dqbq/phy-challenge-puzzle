@@ -173,6 +173,9 @@ int main(int argc, char **argv) {
         printf("SELFTEST OK V2 1G/2G/check-d/check-k MISS+positive KAT/"
                "range/hex; bench 2000 mul in %.3fs (%.0f mul/s)\n",
                secs, 2000.0 / secs);
+        BN_clear_free(one); BN_clear_free(two); BN_clear_free(zero);
+        BN_clear_free(nn); BN_clear_free(np1);
+        EC_GROUP_free(group); BN_CTX_free(ctx);
         return 0;
     }
     if (argc == 3 && (strcmp(argv[1], "check-d") == 0 ||
