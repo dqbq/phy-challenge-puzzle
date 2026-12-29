@@ -134,7 +134,7 @@ static int crt_combine(BIGNUM *x,BIGNUM *M,long a,long m){
     if(!BN_sub(diff,ba,x)) goto done;
     if(!BN_nnmod(tmp,diff,g,ctx)||!BN_is_zero(tmp)) goto done; /* inconsistent */
     if(!BN_div(Mg,NULL,M,g,ctx)||!BN_div(mg,NULL,bm,g,ctx)) goto done;
-    if(!BN_div(diff,diff,g,ctx)) goto done;
+    if(!BN_div(diff,NULL,diff,g,ctx)) goto done;
     inv=BN_mod_inverse(NULL,Mg,mg,ctx);
     if(!inv) goto done;
     if(!BN_mod_mul(t,diff,inv,mg,ctx)) goto done;
