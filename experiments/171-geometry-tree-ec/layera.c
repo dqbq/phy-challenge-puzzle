@@ -12,6 +12,7 @@
 static unsigned char *readfile(const char*p,long*n){FILE*f=fopen(p,"rb");if(!f)return 0;fseek(f,0,SEEK_END);*n=ftell(f);fseek(f,0,SEEK_SET);unsigned char*b=malloc(*n);if(fread(b,1,*n,f)!=(size_t)*n){free(b);fclose(f);return 0;}fclose(f);return b;}
 static int W,H; static int *integ;
 static long boxsum(int cx,int cy,int half){
+ if(cx+half<0||cx-half>=W||cy+half<0||cy-half>=H)return 0;
  int x0=cx-half<0?0:cx-half, x1=cx+half>=W?W-1:cx+half;
  int y0=cy-half<0?0:cy-half, y1=cy+half>=H?H-1:cy+half;
  return integ[(y1+1)*(W+1)+x1+1]-integ[y0*(W+1)+x1+1]
