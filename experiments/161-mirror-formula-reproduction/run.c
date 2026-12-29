@@ -221,7 +221,7 @@ static int cmp_entry_seq(const void *a, const void *b) {
 
 typedef struct {
     char version[16], transcription[24], list[40], norm[16],
-         pairing[16], formula[16];
+         pairing[16], formula[16], path[512];
     int list_size, base, matches, eligible;
 } Result;
 static Result results[65536];
@@ -387,6 +387,7 @@ int main(int argc, char **argv) {
                                          PAIR_NAMES[p]);
                                 snprintf(r->formula, 16, "%s",
                                          FORMULA_NAMES[f]);
+                                snprintf(r->path, 512, "%s", path);
                                 r->list_size = list_n[li];
                                 r->base = base;
                                 r->matches = match;
@@ -401,6 +402,8 @@ int main(int argc, char **argv) {
     /* sort results by matches desc (simple selection of top 10) */
     printf("  \"top10\": [");
     int best = 0;
+    Result best_cfg;
+    memset(&best_cfg, 0, sizeof best_cfg);
     for (int rank = 0; rank < 10 && rank < nresults; rank++) {
         int bi = -1;
         for (int i = 0; i < nresults; i++) {
@@ -411,7 +414,7 @@ int main(int argc, char **argv) {
                 bi = i;
         }
         Result *r = &results[bi];
-        if (rank == 0) best = r->matches;
+        if (rank == 0) { best = r->matches; best_cfg = *r; }
         printf("%s{\"version\":\"%s\",\"transcription\":\"%s\","
                "\"list\":\"%s\",\"list_size\":%d,\"norm\":\"%s\","
                "\"pairing\":\"%s\",\"base\":%d,\"formula\":\"%s\","
@@ -422,6 +425,109 @@ int main(int argc, char **argv) {
         r->matches = -1; /* consumed */
     }
     printf("],\n  \"best_matches\": %d,\n", best);
+
+    /* Detail: mismatching pairs under the best measured config. */
+    printf("  \"best_config_mismatches\": [");
+    if (best_cfg.path[0] && load_emoji_test(best_cfg.path)) {
+        static Entry *lists[10][MAXENT];
+        int list_n[10] = {0};
+        const char *list_names[10] = {
+            "fq_all","fq_smileys_people","fq_people","fq_notone_all",
+            "fq_notone_smileys_people","rgi_component_fq","all_status",
+            "name_sorted_fq","name_sorted_notone","codepoint_sorted_fq"};
+        for (int i = 0; i < nentries; i++) {
+            Entry *e = &entries[i];
+            int fq = strcmp(e->status, "fully-qualified") == 0;
+            int sp = strcmp(e->group, "Smileys & Emotion") == 0 ||
+                     strcmp(e->group, "People & Body") == 0;
+            int people = strcmp(e->group, "People & Body") == 0;
+            int tone = 0;
+            for (int j = 0; j < e->seq.n; j++)
+                if (is_tone(e->seq.cp[j])) tone = 1;
+            if (fq) lists[0][list_n[0]++] = e;
+            if (fq && sp) lists[1][list_n[1]++] = e;
+            if (fq && people) lists[2][list_n[2]++] = e;
+            if (fq && !tone) lists[3][list_n[3]++] = e;
+            if (fq && sp && !tone) lists[4][list_n[4]++] = e;
+            if (fq || strcmp(e->status, "component") == 0)
+                lists[5][list_n[5]++] = e;
+            lists[6][list_n[6]++] = e;
+            if (fq) lists[7][list_n[7]++] = e;
+            if (fq && !tone) lists[8][list_n[8]++] = e;
+            if (fq) lists[9][list_n[9]++] = e;
+        }
+        qsort(lists[7], list_n[7], sizeof(Entry *), cmp_entry_name);
+        qsort(lists[8], list_n[8], sizeof(Entry *), cmp_entry_name);
+        qsort(lists[9], list_n[9], sizeof(Entry *), cmp_entry_seq);
+        int li = 0, norm = 0, pairing = 0, formula = 0, t = 0;
+        for (int i = 0; i < 10; i++)
+            if (strcmp(list_names[i], best_cfg.list) == 0) li = i;
+        for (int i = 0; i < 4; i++) {
+            if (strcmp(NORM_NAMES[i], best_cfg.norm) == 0) norm = i;
+            if (strcmp(PAIR_NAMES[i], best_cfg.pairing) == 0) pairing = i;
+        }
+        for (int i = 0; i < 3; i++)
+            if (strcmp(FORMULA_NAMES[i], best_cfg.formula) == 0) formula = i;
+        if (strcmp(best_cfg.transcription, "seat114_variant") == 0) t = 1;
+        map_clear();
+        for (int i = 0; i < list_n[li]; i++)
+            map_put_first(normalize(lists[li][i]->seq, norm), i);
+        int tile_idx[MAXTILES];
+        for (int i = 0; i < ntiles; i++)
+            tile_idx[i] = map_get(normalize(variant[t][i], norm));
+        int pairs[128][2], pair_pos[128][2];
+        if (pairing == 0) {
+            for (int k = 0; k < 64; k++) {
+                pairs[k][0] = tile_idx[arm_a[k]];
+                pairs[k][1] = tile_idx[arm_a[127 - k]];
+                pair_pos[k][0] = tiles[arm_a[k]].index;
+                pair_pos[k][1] = tiles[arm_a[127 - k]].index;
+                pairs[64 + k][0] = tile_idx[arm_b[k]];
+                pairs[64 + k][1] = tile_idx[arm_b[127 - k]];
+                pair_pos[64 + k][0] = tiles[arm_b[k]].index;
+                pair_pos[64 + k][1] = tiles[arm_b[127 - k]].index;
+            }
+        } else {
+            for (int k = 0; k < 128; k++) {
+                int x = pairing == 3 ? k : arm_a[k];
+                int y = pairing == 1 ? arm_b[127 - k]
+                        : pairing == 2 ? arm_b[k] : 255 - k;
+                pairs[k][0] = tile_idx[x]; pairs[k][1] = tile_idx[y];
+                pair_pos[k][0] = tiles[x].index;
+                pair_pos[k][1] = tiles[y].index;
+            }
+        }
+        int first_mm = 1;
+        for (int k = 0; k < 128; k++) {
+            int ia = pairs[k][0], ib = pairs[k][1];
+            if (ia < 0 || ib < 0) continue;
+            int ia_b = ia + best_cfg.base, ib_b = ib + best_cfg.base;
+            if (ia_b >= 2048 || ib_b >= 2048) continue;
+            int pred_b = apply_formula(formula, ia_b);
+            int pred_a = apply_formula(formula, ib_b);
+            if (ib_b == pred_b) continue;
+            const char *pred_b_name =
+                (pred_b - best_cfg.base >= 0 &&
+                 pred_b - best_cfg.base < list_n[li])
+                ? lists[li][pred_b - best_cfg.base]->name : "?";
+            const char *pred_a_name =
+                (pred_a - best_cfg.base >= 0 &&
+                 pred_a - best_cfg.base < list_n[li])
+                ? lists[li][pred_a - best_cfg.base]->name : "?";
+            printf("%s{\"pair\":%d,\"positions\":[%d,%d],"
+                   "\"names\":[\"%s\",\"%s\"],\"idx\":[%d,%d],"
+                   "\"predicted_idx\":[%d,%d],"
+                   "\"predicted_names\":[\"%s\",\"%s\"]}",
+                   first_mm ? "" : ",", k,
+                   pair_pos[k][0], pair_pos[k][1],
+                   tiles[pair_pos[k][0] - 1].name,
+                   tiles[pair_pos[k][1] - 1].name,
+                   ia_b, ib_b, pred_a, pred_b,
+                   pred_a_name, pred_b_name);
+            first_mm = 0;
+        }
+    }
+    printf("],\n");
     printf("  \"verdict\": \"%s\"\n}\n",
            best >= 124 ? "REPRODUCED" : "NOT_REPRODUCED");
     fprintf(stderr, "SEAT161 VERDICT: %s best=%d candidates=%d\n",
