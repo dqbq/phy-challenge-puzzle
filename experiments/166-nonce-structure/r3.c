@@ -291,5 +291,5 @@ int main(int argc,char **argv){
     }
     printf("R3 variants=%d hits=%d verdict=%s\n",variants_total,
            hits_total,hits_total?"HIT":"MISS");
-    return hits_total?0:1;
+    return 0; /* MISS is a result, not CI failure */
 }
