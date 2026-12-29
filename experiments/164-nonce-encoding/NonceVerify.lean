@@ -66,5 +66,5 @@ theorem neg_nonce_equation
     {k r s z d : Int}
     (h : s * k = z + r * d) :
     s * (-k) = -(z + r * d) := by
-  calc s * (-k) = -(s * k) := by ring
+  calc s * (-k) = -(s * k) := Int.mul_neg s k
     _ = -(z + r * d) := by rw [h]
