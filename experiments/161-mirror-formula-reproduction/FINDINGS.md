@@ -69,3 +69,5 @@ base 0/1 × 3 formulas × 3 transcriptions. Progression:
 
 Exception analysis + information theory (124 free symbols vs nonce),
 per user's Evidence-First Pipeline. Awaiting user go-ahead.
+
+Verdict tightened to best==124 (verification audit, seat 162).
