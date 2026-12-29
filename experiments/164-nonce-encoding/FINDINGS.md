@@ -19,3 +19,5 @@ carrying 256 bits, not whole-sequence generator.
 Adversarial: only oracle HIT is evidence; checksum-board
 alternative serious; pos189 red would imply derivation is
 not brittle to that tile.
+
+CI fix round: NonceVerify omega->ring calc.
