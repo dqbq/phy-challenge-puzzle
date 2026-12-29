@@ -11,3 +11,12 @@ modular arithmetic + curve + basic CS, no hashing, few
 transformations, verifiable vs signature/pubkey, no arbitrary
 coefficient/modulus. Freeze maintained; new experiment only
 with untested specific input representation from first post.
+
+Evidence status: first-post completeness / <5ms / no hashing =
+creator claims; skills = creator description; few transformations
+= working inference; no arbitrary coefficient/modulus = our
+acceptance criterion. None are independently verified facts.
+New experiment trigger: reproducible from named first-post part,
+structurally distinct representation, parameter-free math output,
+pre-written falsification, verifiable vs published crypto data.
+Derivation written+reviewed before any batch.
