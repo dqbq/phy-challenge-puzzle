@@ -21,3 +21,10 @@ alternative serious; pos189 red would imply derivation is
 not brittle to that tile.
 
 CI fix round: NonceVerify omega->ring calc.
+
+CI verdict: GREEN run 52457029040. Hits 0 everywhere:
+H1 622 unique / 1244 checks, H2/H3 201 / 402, H4/H5 198 / 396,
+redundancy NO_SIMPLE_GENERATOR_SIGNAL (BM 682/1364, rank 11),
+verify selftest OK 2844 candidates/s, Lean NonceVerify OK.
+Enumerated families dead; encoding still unknown. Next:
+subset/projection or checksum-board competing track.
