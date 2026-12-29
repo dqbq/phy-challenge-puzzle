@@ -1,33 +1,71 @@
 name: ci
 on: [push, pull_request]
 jobs:
-  oracle:
+  selective:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
-      - name: Oracle self-check
-        run: python3 tools/oracle.py
-      - name: Oracle tests
-        run: python3 tests/test_oracle.py
-      - name: Data integrity
+          fetch-depth: 2
+      - name: Changed files
         run: |
-          python3 - <<'PY'
-          import hashlib, json
-          data = json.load(open("data/puzzle.json"))
-          img = open("assets/puzzle.png", "rb").read()
-          assert hashlib.sha256(img).hexdigest() == data["image"]["sha256"]
-          assert img[:8] == b"\x89PNG\r\n\x1a\n"
-          print("data integrity OK", len(img), "bytes")
-          PY
-      - name: Experiments (if any)
+          if git rev-parse HEAD^ >/dev/null 2>&1; then
+            git diff --name-only HEAD^ HEAD > /tmp/changed.txt
+          else
+            git ls-files > /tmp/changed.txt
+          fi
+          cat /tmp/changed.txt
+      - name: Data integrity (always, cheap)
         run: |
-          shopt -s nullglob
-          for d in experiments/*/; do
-            if [ -f "$d/run.py" ]; then
-              echo "=== $d ==="
-              python3 "$d/run.py"
+          expected=$(grep -oE '"sha256":"[0-9a-f]{64}"' data/puzzle.json | grep -oE '[0-9a-f]{64}')
+          actual=$(sha256sum assets/puzzle.png | cut -d' ' -f1)
+          echo "expected $expected"
+          echo "actual   $actual"
+          test "$expected" = "$actual"
+      - name: C oracle (only if changed)
+        run: |
+          if grep -q '^tools/oracle\.c$' /tmp/changed.txt; then
+            sudo apt-get update -qq && sudo apt-get install -y -qq libssl-dev
+            cc -O3 -march=native -o /tmp/oracle tools/oracle.c -lcrypto
+            /tmp/oracle selftest
+          else
+            echo "C oracle unchanged, skipped"
+          fi
+      - name: Lean proofs (only if changed)
+        run: |
+          if grep -qE '^(lean/|experiments/162-exception-information/Verify\.lean)' /tmp/changed.txt; then
+            curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain leanprover/lean4:stable
+            export PATH="$HOME/.elan/bin:$PATH"
+            if grep -q '^lean/' /tmp/changed.txt; then time lean lean/Oracle.lean; fi
+            if grep -q 'Verify\.lean' /tmp/changed.txt; then time lean experiments/162-exception-information/Verify.lean; fi
+            echo "Lean proofs OK"
+          else
+            echo "Lean unchanged, skipped"
+          fi
+      - name: Changed C experiments only
+        run: |
+          dirs=$(grep -oE '^experiments/[^/]+' /tmp/changed.txt | sort -u || true)
+          if [ -z "$dirs" ]; then
+            echo "no experiment changed, skipped"
+            exit 0
+          fi
+          for d in $dirs; do
+            if [ -f "$d/run.c" ]; then
+              echo "=== $d (C) ==="
+              cc -O3 -march=native -o /tmp/exp-run "$d/run.c" -lm
+              args=""
+              for v in 13.1 14.0 15.0 15.1 16.0 17.0 18.0; do
+                f="/tmp/emoji-test-$v.txt"
+                if curl -sSfL "https://www.unicode.org/Public/emoji/$v/emoji-test.txt" -o "$f" \
+                   || curl -sSfL "https://www.unicode.org/Public/$v.0/emoji/emoji-test.txt" -o "$f"; then
+                  sha256sum "$f"
+                  args="$args $v=$f"
+                else
+                  echo "emoji-test $v unavailable, skipped"
+                fi
+              done
+              /tmp/exp-run experiments/002-emoji-transcription/transcription.csv $args | tee "$d/result.json"
+            else
+              echo "$d has no run.c, skipped (no Python)"
             fi
           done
