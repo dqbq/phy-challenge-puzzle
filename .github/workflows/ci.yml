@@ -26,8 +26,10 @@ jobs:
         run: |
           if grep -q '^tools/oracle\.c$' /tmp/changed.txt; then
             sudo apt-get update -qq && sudo apt-get install -y -qq libssl-dev
-            cc -O3 -march=native -o /tmp/oracle tools/oracle.c -lcrypto
+            cc -O3 -march=native -Wall -Wextra -o /tmp/oracle tools/oracle.c -lcrypto
             /tmp/oracle selftest
+            cc -O1 -g -fsanitize=address,undefined -o /tmp/oracle-asan tools/oracle.c -lcrypto
+            /tmp/oracle-asan selftest
           else
             echo "C oracle unchanged, skipped"
           fi
